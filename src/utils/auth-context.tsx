@@ -27,8 +27,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const initializeAuth = useCallback(() => {
-    if (typeof window === "undefined") return;
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      setIsLoading(false);
+      return;
+    }
 
     try {
       const storedUser = sessionStorage.getItem("user");
@@ -36,25 +39,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (storedUser && storedToken) {
         setUser(JSON.parse(storedUser));
+
         setToken(storedToken);
-      } else {
-        setUser(null);
-        setToken(null);
       }
     } catch (error) {
       console.error("Error initializing auth:", error);
       sessionStorage.removeItem("user");
       sessionStorage.removeItem("token");
+
+      setUser(null);
+
+      setToken(null);
     } finally {
       setIsLoading(false);
     }
   }, []);
-
-
-  useEffect(() => {
-    queueMicrotask(initializeAuth);
-  }, [initializeAuth]);
-
 
   const logout = useCallback(() => {
     setUser(null);
@@ -64,7 +63,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.push("/auth/login");
   }, [router]);
 
- 
   const login = useCallback((user: User, accessToken: string) => {
     setUser(user);
     setToken(accessToken);
