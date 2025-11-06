@@ -6,8 +6,9 @@ import {
   IoDocumentText,
   IoLogOut,
 } from "react-icons/io5";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 import { useAuth } from "@/utils/auth-context";
+import Link from "next/link";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -17,11 +18,12 @@ interface SidebarProps {
 export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
   const { user, logout } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
 
   const sidebarItems = [
     { icon: IoHome, label: "Dashboard", href: "/dashboard" },
-    { icon: IoPersonCircle, label: "Profile", href: "/dashboard" },
-    { icon: IoDocumentText, label: "Documents", href: "/dashboard" },
+    { icon: IoPersonCircle, label: "Item 2", href: "/item1" },
+    { icon: IoDocumentText, label: "Item 3", href: "/item2" },
   ];
 
   const handleLogout = async () => {
@@ -33,37 +35,47 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
     <>
       {/* Sidebar */}
       <div
-        className={`
-        fixed inset-y-0 left-0 z-50 w-60 bg-white border-r border-gray-200 transform transition-transform duration-300 ease-in-out
+        className={`fixed inset-y-0 left-0 z-50 w-60 bg-white border-r border-gray-200 transform transition-transform duration-300 ease-in-out
         ${isOpen ? "translate-x-0" : "-translate-x-full"}
-        lg:translate-x-0 lg:static lg:inset-0
-      `}
+        lg:translate-x-0 lg:static lg:inset-0`}
       >
         <nav className="flex flex-col h-full">
           {/* Logo */}
           <div className="flex items-center pt-6 px-6 pb-4">
-            <a href="/dashboard" className="flex items-center gap-2">
+            <Link href="/dashboard" className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-emerald-500" />
               <span className="text-gray-900 font-semibold text-lg">
                 CLA Credentials
               </span>
-            </a>
+            </Link>
           </div>
 
           {/* Navigation */}
           <div className="flex-1 overflow-y-auto p-4">
             <ul className="space-y-1">
-              {sidebarItems.map((item, index) => (
-                <li key={index}>
-                  <a
-                    href={item.href}
-                    className="flex items-center gap-x-3 py-2 px-3 text-sm text-gray-700 rounded-lg hover:bg-gray-100 focus:outline-none focus:bg-gray-100 transition-colors"
-                  >
-                    <item.icon className="shrink-0 size-4" />
-                    {item.label}
-                  </a>
-                </li>
-              ))}
+              {sidebarItems.map((item, index) => {
+                const isActive = pathname === item.href; // ✅ Check if active
+                return (
+                  <li key={index}>
+                    <Link
+                      href={item.href}
+                      className={`flex items-center gap-x-3 py-2 px-3 text-sm rounded-lg transition-colors
+                        ${
+                          isActive
+                            ? "bg-emerald-100 text-emerald-700 font-medium"
+                            : "text-gray-700 hover:bg-gray-100"
+                        }`}
+                    >
+                      <item.icon
+                        className={`shrink-0 size-4 ${
+                          isActive ? "text-emerald-700" : "text-gray-500"
+                        }`}
+                      />
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
 
             {/* User Info Section */}
@@ -84,7 +96,7 @@ export default function Sidebar({ isOpen, onToggle }: SidebarProps) {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex items-center gap-x-3 py-2 px-3 w-full text-sm text-gray-700 rounded-lg hover:bg-gray-100 focus:outline-none focus:bg-gray-100 transition-colors"
+                className="flex items-center gap-x-3 py-2 px-3 w-full text-sm text-gray-700 rounded-lg hover:bg-gray-100 transition-colors"
               >
                 <IoLogOut className="shrink-0 size-4" />
                 Sign Out
