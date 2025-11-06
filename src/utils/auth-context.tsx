@@ -1,12 +1,14 @@
 "use client";
 
 import { User } from "@/models/response/auth-response";
+import { useRouter } from "next/navigation";
 import {
   createContext,
   useContext,
   useState,
   ReactNode,
   useCallback,
+  useEffect,
 } from "react";
 
 interface AuthContextType {
@@ -20,24 +22,49 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const storedUser =
-    typeof window !== "undefined" ? sessionStorage.getItem("user") : null;
-  const storedToken =
-    typeof window !== "undefined" ? sessionStorage.getItem("token") : null;
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const [user, setUser] = useState<User | null>(
-    storedUser ? JSON.parse(storedUser) : null
-  );
-  const [token, setToken] = useState<string | null>(storedToken);
-  const [isLoading] = useState(false);
+  const initializeAuth = useCallback(() => {
+    if (typeof window === "undefined") return;
+
+    try {
+      const storedUser = sessionStorage.getItem("user");
+      const storedToken = sessionStorage.getItem("token");
+
+      if (storedUser && storedToken) {
+        setUser(JSON.parse(storedUser));
+        setToken(storedToken);
+      } else {
+        setUser(null);
+        setToken(null);
+      }
+    } catch (error) {
+      console.error("Error initializing auth:", error);
+      sessionStorage.removeItem("user");
+      sessionStorage.removeItem("token");
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+
+  useEffect(() => {
+    queueMicrotask(initializeAuth);
+  }, [initializeAuth]);
+
 
   const logout = useCallback(() => {
     setUser(null);
     setToken(null);
     sessionStorage.removeItem("user");
     sessionStorage.removeItem("token");
-  }, []);
+    router.push("/auth/login");
+  }, [router]);
 
+ 
   const login = useCallback((user: User, accessToken: string) => {
     setUser(user);
     setToken(accessToken);

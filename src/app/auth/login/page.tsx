@@ -38,7 +38,6 @@ const Login = () => {
       const response = await userLogIn(formData).unwrap();
       const { data } = response;
 
-      // Extract user data (excluding access_token)
       const user = {
         id: data.id,
         first_name: data.first_name,
@@ -53,13 +52,8 @@ const Login = () => {
       router.push("/dashboard");
     } catch (error: any) {
       console.error("Login failed:", error);
-      // RTK Query error structure: error.data contains the API error response
-      const errorMessage =
-        error?.data?.message ||
-        error?.data?.error ||
-        error?.message ||
-        "Login failed. Please try again.";
-      toast.error(errorMessage);
+
+      toast.error(error?.data?.message || "Login failed. Please try again");
     }
   };
 
